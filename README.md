@@ -1,9 +1,21 @@
 # TP : Cartographie, visualisation géospatiale et data storytelling avec D3.js
 
-« Où sont les opportunités ? Emploi, éducation, compétences et inégalités géographiques en Mauritanie. »
-M2 Data Engineering & Machine Learning, cours *Data storytelling* (2026–2027). Durée : 3 heures.
+« Où sont les opportunités ? Emploi, éducation, compétences et inégalités géographiques en Mauritanie. »  
+M2 Data Engineering & Machine Learning, cours *Data storytelling* (2026–2027).
 
-L'énoncé complet est **`TP_SIG_D3.pdf`**. Ce fichier explique seulement comment ouvrir et lancer le TP.
+- **Auteur :** Abdrahman Haimeda (Matricule : `22053`)
+- **Dépôt GitHub :** https://github.com/abdrahman22053/tp-sig-d3-mauritanie
+- **Site déployé (Bonus E — GitHub Pages) :** https://abdrahman22053.github.io/tp-sig-d3-mauritanie/
+
+L'énoncé complet est **`TP_SIG_D3.pdf`**.
+
+## Ce qui a été réalisé
+
+- **`starter/table_correspondance.csv`** : table de correspondance corrigeant les 4 écarts de nommage entre `data/dataset.csv` et `data/geographic_data.geojson` (`Guidimakha` → `Guidimagha`, `Nouakchott-*` → `Nouakchott *`), validée avec `tools/audit_join.py` (`15` wilayas jointes, `0` sans donnée).
+- **Partie 1 (`starter/partie1.html`, `starter/partie1.js`)** : carte choroplèthe publiable du taux de chômage 14–64 ans (`taux_chomage_14_64`, RGPH 2023) en projection *Equal Earth*, avec carton zoomé sur Nouakchott, légende formatée en français, sélecteur de classification (Jenks, Quantiles, Intervalles égaux) et bouton de retour vers l'accueil (`../index.html`).
+- **Partie 2 (`starter/partie2.html`, `starter/partie2.js`)** : récit interactif avec 3 vues liées (carte + barres triées + nuage de points contre-exemple `part_universite_10_plus` vs `taux_chomage_14_64`), infobulle au survol et au clavier, comparaison de deux wilayas, bascule taux / effectifs (`d3.scaleSqrt` + transitions), filtre milieu (Ensemble / Urbain / Rural avec hachures et avertissement `< 15 000` hab.) et bouton de retour vers l'accueil.
+- **`rapport.md` & `captures/`** : rapport complet (interprétation en 6 rubriques, réponses Q1–Q20, recommandation, journal IA) et 4 captures (`carte.png`, `carte_methode2.png`, `recit_ordinateur.png`, `recit_telephone.png` à 375 px).
+- **`.github/workflows/pages.yml`** : déploiement automatique sur GitHub Pages.
 
 ## Ce qu'il faut
 
