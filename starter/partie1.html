@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Partie 1 : La carte des opportunités en Mauritanie</title>
+<style>
+  :root {
+    --encre: #1d2433;
+    --gris: #525d70;
+    --bord: #d7dce5;
+    --fond: #f8f9fb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    margin: 0 auto;
+    max-width: 1020px;
+    padding: 20px 16px 32px;
+    color: var(--encre);
+    background: #fff;
+  }
+  header { margin-bottom: 12px; }
+  h1 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 6px; }
+  #sous-titre { color: var(--gris); margin: 0 0 10px; font-size: 0.95rem; }
+  #etat {
+    display: none;
+    background: #eef6f0;
+    border: 1px solid #24563a;
+    color: #24563a;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  #erreur {
+    display: none;
+    background: #fff4ed;
+    border: 2px solid #9a3412;
+    color: #9a3412;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+  .barre-outils {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 8px 12px;
+    background: var(--fond);
+    border: 1px solid var(--bord);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .barre-outils label { font-weight: 600; }
+  .barre-outils select {
+    font: inherit;
+    padding: 4px 8px;
+    border: 1px solid #b6c0cf;
+    border-radius: 4px;
+    background: #fff;
+  }
+  #carte-cadre {
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    background: #fcfdff;
+    padding: 8px;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .wilaya {
+    stroke: #ffffff;
+    stroke-width: 0.9px;
+    stroke-linejoin: round;
+  }
+  .wilaya-carton {
+    stroke: #ffffff;
+    stroke-width: 1.1px;
+    stroke-linejoin: round;
+  }
+  .etiquette-wilaya {
+    font-size: 10px;
+    font-weight: 600;
+    fill: #1d2433;
+    text-anchor: middle;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: rgba(255,255,255,0.85);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .etiquette-carton {
+    font-size: 9.5px;
+    font-weight: 600;
+    fill: #1d2433;
+    text-anchor: middle;
+    pointer-events: none;
+    paint-order: stroke;
+    stroke: rgba(255,255,255,0.9);
+    stroke-width: 2.5px;
+  }
+  #legende {
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--fond);
+    border: 1px solid var(--bord);
+    border-radius: 6px;
+  }
+  .legende-titre { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+  .legende-items { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .legende-item { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; }
+  .legende-carre {
+    width: 18px;
+    height: 14px;
+    border: 1px solid #6b7280;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  #source {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--gris);
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>En 2023, le chômage déclaré culmine à Nouakchott-Sud, Nouakchott-Nord et dans l'Adrar, tandis que le sud-est affiche des taux plus bas</h1>
+    <p id="sous-titre">Taux de chômage déclaré des 14–64 ans (chômeurs / actifs, en %), Mauritanie, RGPH 2023 (ANSADE). Valeur nationale : 26,4 %.</p>
+  </header>
+
+  <p id="etat" role="status"></p>
+  <div id="erreur" role="alert"></div>
+
+  <div class="barre-outils">
+    <label for="select-methode">Méthode de classification (5 classes) :</label>
+    <select id="select-methode">
+      <option value="jenks" selected>Ruptures naturelles de Jenks (retenue)</option>
+      <option value="quantile">Quantiles (effectifs égaux par classe)</option>
+      <option value="quantize">Intervalles égaux</option>
+    </select>
+    <span id="info-methode" style="color: #525d70;"></span>
+  </div>
+
+  <div id="carte-cadre">
+    <div id="carte"></div>
+  </div>
+  <div id="legende"></div>
+  <p id="source"></p>
+
+  <script>
+    if (location.protocol === "file:") {
+      const e = document.getElementById("etat");
+      e.style.display = "block";
+      e.style.cssText = "display:block;background:#fff4ed;border-color:#9a3412;color:#9a3412";
+      e.innerHTML = "<b>Ouvrez cette page avec un serveur local</b> (Live Server, ou <code>python -m http.server 8000</code> à la racine du TP), puis http://localhost:8000/starter/partie1.html.";
+    }
+  </script>
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <script type="module" src="partie1.js"></script>
+</body>
+</html>

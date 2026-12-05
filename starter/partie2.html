@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Partie 2 : Où sont les opportunités ? Récit interactif</title>
+<style>
+  :root {
+    --encre: #1d2433;
+    --gris: #525d70;
+    --bord: #d7dce5;
+    --fond: #f8f9fb;
+    --accent: #1d4ed8;
+    --alerte-bg: #fff4ed;
+    --alerte-bd: #9a3412;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    margin: 0 auto;
+    max-width: 1140px;
+    padding: 20px 16px 40px;
+    color: var(--encre);
+    background: #fff;
+  }
+  header { margin-bottom: 14px; }
+  h1 { font-size: clamp(1.3rem, 2.5vw, 1.75rem); line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+  .chapeau { color: var(--gris); margin: 0 0 10px; max-width: 78ch; }
+  #etat {
+    display: none;
+    background: #eef6f0;
+    border: 1px solid #24563a;
+    color: #24563a;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  #erreur {
+    display: none;
+    background: var(--alerte-bg);
+    border: 2px solid var(--alerte-bd);
+    color: var(--alerte-bd);
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+  .contexte-bandeau {
+    background: var(--fond);
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+    font-size: 0.94rem;
+  }
+  .controles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--fond);
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    margin-bottom: 12px;
+  }
+  .groupe-controle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .groupe-controle strong { font-size: 0.9rem; margin-right: 4px; }
+  .btn-toggle {
+    font: inherit;
+    font-size: 0.88rem;
+    padding: 5px 11px;
+    border: 1px solid #b6c0cf;
+    background: #fff;
+    color: var(--encre);
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .btn-toggle.actif {
+    background: #1e3a8a;
+    color: #fff;
+    border-color: #1e3a8a;
+    font-weight: 600;
+  }
+  .btn-toggle:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  #avertissement-population {
+    display: none;
+    background: var(--alerte-bg);
+    border: 1px solid var(--alerte-bd);
+    color: var(--alerte-bd);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    margin-bottom: 12px;
+  }
+  .grille-principale {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .panneau {
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    padding: 10px 12px;
+    background: #fcfdff;
+  }
+  .panneau h3 { font-size: 0.98rem; margin: 0 0 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  .wilaya, .wilaya-carton, .barre, .point-scatter {
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .wilaya:focus, .wilaya-carton:focus, .barre:focus, .point-scatter:focus {
+    outline: 2px solid #d97706;
+    outline-offset: 1px;
+  }
+  .survol-actif {
+    stroke: #d97706 !important;
+    stroke-width: 2.5px !important;
+  }
+  .selection-active {
+    stroke: #111827 !important;
+    stroke-width: 2.8px !important;
+  }
+  #legende {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--fond);
+    border: 1px solid var(--bord);
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+  .legende-items { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 4px; align-items: center; }
+  .legende-item { display: inline-flex; align-items: center; gap: 5px; }
+  .legende-carre {
+    width: 15px; height: 12px;
+    border: 1px solid #6b7280;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  #comparaison-section {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    background: var(--fond);
+  }
+  .table-wrap { overflow-x: auto; }
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: #fff;
+  }
+  table.comp th, table.comp td {
+    padding: 7px 10px;
+    border: 1px solid var(--bord);
+    text-align: left;
+  }
+  table.comp th { background: #eef2f7; font-weight: 600; }
+  #contre-exemple-section {
+    margin-top: 20px;
+    padding: 14px;
+    border: 1px solid var(--bord);
+    border-radius: 8px;
+    background: #fcfdff;
+  }
+  .conclusion-bandeau {
+    margin-top: 18px;
+    padding: 12px 14px;
+    background: #f0fdf4;
+    border-left: 4px solid #166534;
+    border-radius: 4px;
+    font-size: 0.94rem;
+  }
+  #source {
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--gris);
+  }
+  #infobulle {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid #64748b;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    max-width: 260px;
+    z-index: 50;
+  }
+  @media (max-width: 820px) {
+    .grille-principale {
+      grid-template-columns: 1fr;
+    }
+    body { padding: 14px 10px 32px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="titre-principal">Où sont les opportunités ? En 2023, un fort chômage déclaré à Nouakchott et dans le nord, mais des effectifs concentrés dans la capitale</h1>
+    <p class="chapeau">Récit interactif à partir du RGPH 2023 (ANSADE) : explorez les taux, les volumes de chômeurs, les écarts urbain/rural et la mise à l'épreuve du lien entre diplôme universitaire et chômage.</p>
+  </header>
+
+  <p id="etat" role="status"></p>
+  <div id="erreur" role="alert"></div>
+
+  <div class="contexte-bandeau">
+    <strong>Première observation :</strong> Au recensement 2023, le taux de chômage déclaré des 14–64 ans atteint <strong>26,4 %</strong> au niveau national (1 380 816 actifs). Mais ce taux varie du simple au double entre <strong>Inchiri (18,1 %)</strong> ou <strong>Hodh Chargui (18,9 %)</strong> et <strong>Adrar (37,8 %)</strong> ou <strong>Nouakchott-Sud (36,0 %)</strong>. Survolez ou cliquez sur deux wilayas pour les comparer.
+  </div>
+
+  <div class="controles" role="region" aria-label="Commandes d'exploration">
+    <div class="groupe-controle">
+      <strong>Mesure :</strong>
+      <button type="button" class="btn-toggle actif" data-mode="taux">Taux de chômage (%)</button>
+      <button type="button" class="btn-toggle" data-mode="effectifs">Nombre de chômeurs (effectifs)</button>
+    </div>
+    <div class="groupe-controle" id="groupe-milieu">
+      <strong>Milieu (taux) :</strong>
+      <button type="button" class="btn-toggle actif" data-milieu="ensemble">Ensemble</button>
+      <button type="button" class="btn-toggle" data-milieu="urbain">Urbain</button>
+      <button type="button" class="btn-toggle" data-milieu="rural">Rural</button>
+    </div>
+  </div>
+
+  <div id="avertissement-population" role="note"></div>
+
+  <div class="grille-principale">
+    <section id="vue-carte" class="panneau">
+      <h3 id="titre-carte">Carte par wilaya (Equal Earth, aires égales)</h3>
+      <div id="carte-svg-wrap"></div>
+      <div id="legende"></div>
+    </section>
+
+    <section id="vue-barres" class="panneau">
+      <h3 id="titre-barres">Classement des 15 wilayas</h3>
+      <div id="barres-svg-wrap"></div>
+    </section>
+  </div>
+
+  <section id="comparaison-section">
+    <h3 style="margin:0 0 8px;font-size:0.98rem;">Comparaison de deux wilayas (cliquez sur la carte, les barres ou le nuage)</h3>
+    <div id="tableau-comparaison" class="table-wrap">
+      <p style="margin:0;color:#525d70;font-size:0.9rem;">Aucune wilaya sélectionnée. Cliquez sur une première wilaya, puis une deuxième pour comparer leurs taux et effectifs.</p>
+    </div>
+  </section>
+
+  <section id="contre-exemple-section">
+    <h2>Contre-exemple : les wilayas les plus diplômées ont-elles moins de chômage ?</h2>
+    <p class="chapeau">Mise à l'épreuve de la thèse initiale : si l'éducation réduisait mécaniquement le chômage au niveau régional, les wilayas avec la plus forte part de niveau universitaire devraient afficher les taux de chômage les plus bas. Le nuage ci-dessous montre l'inverse ou une forte dispersion (erreur écologique et effet urbain).</p>
+    <div id="scatter-svg-wrap"></div>
+  </section>
+
+  <div class="conclusion-bandeau">
+    <strong>Conclusion prudente :</strong> Un taux de chômage bas dans le sud-est (18,9 % à Hodh Chargui) s'accompagne d'un taux d'activité modéré (46,0 %) et d'un faible niveau universitaire (0,39 %). À l'inverse, Nouakchott concentre à la fois la plus grande part des diplômés, des emplois formels et du chômage déclaré (36,0 % à Nouakchott-Sud). Prioriser les politiques publiques exige de croiser <em>taux</em> et <em>effectifs</em>, sans confondre corrélation territoriale et causalité individuelle.
+  </div>
+
+  <p id="source">
+    <strong>Sources :</strong> ANSADE, RGPH 2023 (<code>data/dataset.csv</code>) ; limites administratives COD-AB v03 (ANSADE / OCHA, <code>data/geographic_data.geojson</code>). Projection : Equal Earth (aires égales).
+  </p>
+
+  <div id="infobulle" role="tooltip"></div>
+
+  <script>
+    if (location.protocol === "file:") {
+      const e = document.getElementById("etat");
+      e.style.cssText = "display:block;background:#fff4ed;border-color:#9a3412;color:#9a3412";
+      e.innerHTML = "<b>Ouvrez cette page avec un serveur local</b> (Live Server, ou <code>python -m http.server 8000</code> à la racine du TP), puis http://localhost:8000/starter/partie2.html.";
+    }
+  </script>
+  <script src="../lib/d3.v7.9.0.min.js"></script>
+  <script src="../lib/jenks.js"></script>
+  <script src="../lib/geo_utils.js"></script>
+  <script type="module" src="partie2.js"></script>
+</body>
+</html>
