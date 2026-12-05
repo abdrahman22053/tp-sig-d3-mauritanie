@@ -2,8 +2,8 @@
 
 - **Nom :** Abdrahman Haimeda (Matricule : 22053)
 - **Date :** 5 décembre 2026
-- **Dépôt GitHub :** [Lien de votre dépôt GitHub]
-- **Site déployé (bonus E) :** [Lien GitHub Pages si activé]
+- **Dépôt GitHub :** https://github.com/abdrahman22053/tp-sig-d3-mauritanie
+- **Site déployé (bonus E) :** https://abdrahman22053.github.io/tp-sig-d3-mauritanie/
 
 ## Captures
 
